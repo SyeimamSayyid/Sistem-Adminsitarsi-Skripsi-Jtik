@@ -226,5 +226,5 @@ export function setelahDicetak(lembar: Lembar): string {
 export function syaratParafSekjur(lembar: Lembar): string | undefined {
   if (lembar.jenis !== "pengesahan") return undefined;
   const berkas = lembar.kode.endsWith("proposal") ? "proposal" : "skripsi";
-  return `Saat meminta paraf Sekjur, silakan bawa softfile ${berkas} Anda.`;
+  return `Saat meminta paraf Sekjur, silakan bawa hard file ${berkas} Anda (naskah asli sesuai pedoman penulisan skripsi).`;
 }

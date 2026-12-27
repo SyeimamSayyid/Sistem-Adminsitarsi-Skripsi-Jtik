@@ -67,7 +67,7 @@ const PERSIAPAN = [
   ["Nama dan NIP Pembimbing I dan II", "Dosen JTIK cukup dicari di daftar, NIP-nya terisi sendiri."],
   ["Nama dan NIP Penguji I dan II", "Untuk lembar rekap saran dan pengesahan revisi."],
   ["Tanggal pengesahan", "Hanya untuk lembar pengesahan."],
-  ["Softfile proposal atau skripsi", "Dibawa saat meminta paraf Sekjur."],
+  ["Hard file proposal atau skripsi", "Naskah asli sesuai pedoman penulisan skripsi, dibawa saat meminta paraf Sekjur."],
 ];
 
 const HASIL = [
@@ -122,8 +122,8 @@ export default async function Beranda() {
             </p>
           </PeragaanTandaTangan>
           <p className="mt-8 rounded-xl bg-oranye-muda p-4 text-pretty sm:p-5">
-            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silakan bawa softfile proposal
-            atau skripsi Anda.
+            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silakan bawa hard file
+            proposal atau skripsi Anda (naskah asli sesuai pedoman penulisan skripsi).
           </p>
         </div>
 
