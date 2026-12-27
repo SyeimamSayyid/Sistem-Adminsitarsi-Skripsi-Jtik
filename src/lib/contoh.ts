@@ -2,7 +2,13 @@ import { DATA_KOSONG, formatNip, type DataBerkas, type Kolom } from "./data";
 import { KETUA_JURUSAN, PRODI } from "./pejabat";
 import type { Halaman } from "./tata-letak";
 
-/** Data karangan untuk gambar dan animasi di beranda; NIP berakhiran 000 tidak dimiliki siapa pun. */
+/**
+ * NIP karangan dari satu angka yang diulang, misalnya 11111111 111111 1 111. Sengaja tidak
+ * mirip NIP sungguhan (yang diawali tanggal lahir) supaya tidak dikira milik seorang dosen.
+ */
+const nipContoh = (angka: number) => String(angka).repeat(18);
+
+/** Data karangan untuk gambar dan animasi. */
 export const CONTOH: DataBerkas = {
   ...DATA_KOSONG,
   nama: "Nama Mahasiswa",
@@ -10,16 +16,17 @@ export const CONTOH: DataBerkas = {
   prodi: "ptik",
   judul: "Judul penelitian Anda tercetak di sini, rapi mengikuti format jurusan",
   pembimbing1Nama: "Nama Pembimbing I, S.Pd., M.T.",
-  pembimbing1Nip: "198001012005011000",
+  pembimbing1Nip: nipContoh(1),
   pembimbing2Nama: "Nama Pembimbing II, M.Kom.",
-  pembimbing2Nip: "198202022008022000",
+  pembimbing2Nip: nipContoh(2),
   penguji1Nama: "Nama Penguji I, S.T., M.T.",
-  penguji1Nip: "198303032010031000",
+  penguji1Nip: nipContoh(3),
   penguji2Nama: "Nama Penguji II, S.Kom., M.Pd.",
-  penguji2Nip: "198504042012042000",
+  penguji2Nip: nipContoh(4),
 };
 
-const NIP_KOORDINATOR = "NIP. 19860606 201404 1 000";
+const NIP_KETUA = `NIP. ${formatNip(nipContoh(5))}`;
+const NIP_KOORDINATOR = `NIP. ${formatNip(nipContoh(6))}`;
 
 export const PEJABAT_CONTOH = { ketua: "Nama Ketua Jurusan", koordinator: "Nama Koordinator Prodi" };
 
@@ -31,7 +38,7 @@ export function samarkanPejabat(halaman: Halaman): Halaman {
   const { koordinator } = PRODI.ptik;
   const pengganti = new Map([
     [KETUA_JURUSAN.nama, PEJABAT_CONTOH.ketua],
-    [`NIP. ${formatNip(KETUA_JURUSAN.nip)}`, "NIP. 19750505 200012 1 000"],
+    [`NIP. ${formatNip(KETUA_JURUSAN.nip)}`, NIP_KETUA],
     [koordinator.nama, PEJABAT_CONTOH.koordinator],
     [`NIP. ${formatNip(koordinator.nip)}`, NIP_KOORDINATOR],
   ]);
