@@ -122,7 +122,7 @@ export default async function Beranda() {
             </p>
           </PeragaanTandaTangan>
           <p className="mt-8 rounded-xl bg-oranye-muda p-4 text-pretty sm:p-5">
-            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silakan bawa hard file
+            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silahkan bawa hard file
             proposal atau skripsi Anda (naskah asli sesuai pedoman penulisan skripsi).
           </p>
         </div>
