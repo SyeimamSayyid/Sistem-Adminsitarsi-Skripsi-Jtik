@@ -397,6 +397,38 @@ dialog[open] {
   }
 }
 
+/* Lingkaran penunjuk: warnanya bukan warna pena supaya tidak dikira bagian dari lembar. */
+.penanda ellipse {
+  fill: none;
+  stroke: var(--color-oranye);
+  stroke-width: 2.6;
+  stroke-dasharray: 1 1;
+}
+
+/* Di lembar yang tampil kecil, tulisannya dibesarkan supaya tetap terbaca. */
+.penanda-label {
+  transform-box: fill-box;
+  transform-origin: top;
+  transform: scale(var(--besar, 1.4));
+}
+
+.penanda rect {
+  fill: var(--color-oranye);
+}
+
+.penanda text {
+  font-weight: 700;
+  fill: var(--color-navy);
+}
+
+.tinta[data-keadaan="tulis"] .penanda ellipse {
+  animation: gores 0.6s ease-in-out backwards;
+}
+
+.tinta[data-keadaan="tulis"] .penanda-label {
+  animation: centang 0.35s var(--ease-gigi) backwards;
+}
+
 /* Centang di panduan muncul saat pemiliknya selesai menandatangani. */
 .centang {
   animation: centang 0.35s var(--ease-gigi) backwards;

@@ -87,7 +87,7 @@ function Peragaan({ lembar, ukur }: { lembar: Lembar; ukur: Ukur }) {
     const goresan = tintaUntuk(lembar, halaman);
     // Cukup bagian tanda tangan, dari baris tanggal sampai NIP terbawah.
     const teks = halaman.filter((e) => e.k === "teks");
-    const atas = (teks.find((e) => e.teks.startsWith("Makassar,"))?.y ?? 0) - 22;
+    const atas = (teks.find((e) => e.teks.startsWith("Makassar,"))?.y ?? 0) - 19;
     const bawah = Math.max(...teks.map((e) => e.y)) + 20;
     const penanda = new Map<string, number>();
     for (const g of goresan) if (g.oleh) penanda.set(g.oleh, g.mulai + g.lama);
@@ -98,7 +98,7 @@ function Peragaan({ lembar, ukur }: { lembar: Lembar; ukur: Ukur }) {
     <>
       <div
         aria-hidden
-        className="relative mt-4 overflow-hidden rounded-lg border border-garis bg-white"
+        className="relative mt-4 overflow-hidden rounded-lg border border-garis bg-white sm:[--besar:1]"
         style={{ aspectRatio: `${KERTAS.lebar} / ${tinggi}` }}
       >
         <div className="absolute inset-x-0" style={{ top: `${(-atas / tinggi) * 100}%` }}>

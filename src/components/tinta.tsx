@@ -1,8 +1,9 @@
 import type { Goresan } from "@/lib/tinta";
 import { KERTAS } from "@/lib/tata-letak";
+import { Penanda } from "./penanda";
 import { Stempel } from "./stempel";
 
-/** Tulisan tangan dan stempel di atas lembar contoh. Induknya harus berposisi relatif dan seukuran lembar. */
+/** Tulisan tangan, stempel, dan penunjuk di atas lembar contoh. Induknya harus berposisi relatif dan seukuran lembar. */
 export function Tinta({
   goresan,
   tunda = 0,
@@ -25,7 +26,9 @@ export function Tinta({
       {goresan.map((g, i) => {
         const durasi = `${g.lama / laju}ms`;
         const jeda = `${tunda + g.mulai / laju}ms`;
-        if (!g.d) return <Stempel key={i} x={g.x} y={g.y} durasi={durasi} tunda={jeda} />;
+        const letak = { x: g.x, y: g.y, durasi, tunda: jeda };
+        if (g.label) return <Penanda key={i} {...letak} label={g.label} />;
+        if (!g.d) return <Stempel key={i} {...letak} />;
         return (
           <path
             key={i}

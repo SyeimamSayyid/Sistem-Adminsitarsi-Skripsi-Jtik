@@ -2,9 +2,9 @@ import { CONTOH, PEJABAT_CONTOH } from "./contoh";
 import type { Lembar } from "./lembar";
 import type { Halaman } from "./tata-letak";
 
-/** Satu tarikan pena atau satu cap stempel di atas lembar contoh; waktunya dalam milidetik. */
+/** Satu tarikan pena, cap stempel, atau lingkaran penunjuk di atas lembar contoh; waktunya dalam milidetik. */
 export type Goresan = {
-  /** Kosong berarti cap stempel, dengan x dan y sebagai titik tengahnya. */
+  /** Kosong berarti cap stempel atau lingkaran penunjuk, dengan x dan y sebagai titik tengahnya. */
   d: string;
   x: number;
   y: number;
@@ -13,6 +13,8 @@ export type Goresan = {
   lama: number;
   /** Pemilik tanda tangan, paraf, atau stempel ini, untuk daftar di panduan. */
   oleh?: string;
+  /** Hanya untuk lingkaran penunjuk: tulisan di bawahnya. */
+  label?: string;
 };
 
 /** Tanda tangan karangan, digambar dalam kotak kira-kira 100 x 45. Tiap string satu tarikan pena. */
@@ -83,8 +85,9 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     lama: number,
     jeda = 0,
     oleh?: string,
+    label?: string,
   ) => {
-    goresan.push({ d, x, y, skala, mulai: waktu, lama, oleh });
+    goresan.push({ d, x, y, skala, mulai: waktu, lama, oleh, label });
     waktu += lama + jeda;
   };
   const teks = halaman.filter((e) => e.k === "teks");
@@ -132,9 +135,12 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     tandaTangan("Penguji II", CONTOH.penguji2Nama, 3);
   }
   tandaTangan("Koordinator prodi", PEJABAT_CONTOH.koordinator, 4);
-  // Tempat paraf Sekjur tidak tertulis di lembar: di samping kanan jabatan ketua jurusan.
+  // Tempat paraf Sekjur tidak tertulis di lembar, jadi di animasi ditunjuk dengan lingkaran.
   const jabatan = teks.find((e) => e.teks === "Ketua Jurusan");
-  if (jabatan) gores(PARAF[1], jabatan.x + 178, jabatan.y - 8, 1.5, 450, 100, "Sekjur (paraf)");
+  if (jabatan) {
+    gores(PARAF[1], jabatan.x + 178, jabatan.y - 8, 1.5, 450, 100, "Sekjur (paraf)");
+    gores("", jabatan.x + 203, jabatan.y + 9, 1, 600, 400, undefined, "Paraf Sekjur");
+  }
   tandaTangan("Ketua jurusan", PEJABAT_CONTOH.ketua, 5);
   // Stempel mengenai sisi kiri tanda tangan ketua jurusan, seperti kebiasaan surat resmi.
   const ketua = teks.find((e) => e.teks === PEJABAT_CONTOH.ketua);
