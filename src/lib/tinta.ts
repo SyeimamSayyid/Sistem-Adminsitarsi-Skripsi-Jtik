@@ -1,6 +1,6 @@
 import { CONTOH, PEJABAT_CONTOH } from "./contoh";
 import type { Lembar } from "./lembar";
-import { PARAF_SEKJUR, type Halaman } from "./tata-letak";
+import type { Halaman } from "./tata-letak";
 
 /** Satu tarikan pena atau satu cap stempel di atas lembar contoh; waktunya dalam milidetik. */
 export type Goresan = {
@@ -132,8 +132,9 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     tandaTangan("Penguji II", CONTOH.penguji2Nama, 3);
   }
   tandaTangan("Koordinator prodi", PEJABAT_CONTOH.koordinator, 4);
-  const paraf = teks.find((e) => e.teks === PARAF_SEKJUR);
-  if (paraf) gores(PARAF[1], paraf.x + 4, paraf.y + 4, 1.5, 450, 100, "Sekjur (paraf)");
+  // Tempat paraf Sekjur tidak tertulis di lembar: di samping kanan jabatan ketua jurusan.
+  const jabatan = teks.find((e) => e.teks === "Ketua Jurusan");
+  if (jabatan) gores(PARAF[1], jabatan.x + 178, jabatan.y - 8, 1.5, 450, 100, "Sekjur (paraf)");
   tandaTangan("Ketua jurusan", PEJABAT_CONTOH.ketua, 5);
   // Stempel mengenai sisi kiri tanda tangan ketua jurusan, seperti kebiasaan surat resmi.
   const ketua = teks.find((e) => e.teks === PEJABAT_CONTOH.ketua);
