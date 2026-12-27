@@ -55,7 +55,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
         kegunaan: "Catatan bimbingan proposal, satu halaman per pembimbing",
         guna: "Mencatat setiap bimbingan proposal Anda dengan Pembimbing I dan Pembimbing II, satu halaman untuk tiap pembimbing.",
         kapan: "Sejak bimbingan proposal pertama sampai proposal disetujui.",
-        judulLembar: "LEMBAR PROPOSAL PENELITIAN",
+        judulLembar: "LEMBAR KONSULTASI PROPOSAL PENELITIAN",
       },
       {
         kode: "pengesahan-proposal",
@@ -113,7 +113,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
         kegunaan: "Catatan bimbingan hasil, satu halaman per pembimbing",
         guna: "Mencatat setiap bimbingan hasil penelitian Anda dengan Pembimbing I dan Pembimbing II, satu halaman untuk tiap pembimbing.",
         kapan: "Selama menyusun hasil penelitian sampai disetujui untuk diseminarkan.",
-        judulLembar: "LEMBAR HASIL PENELITIAN",
+        judulLembar: "LEMBAR KONSULTASI HASIL PENELITIAN",
       },
       {
         kode: "pengesahan-hasil",
@@ -171,7 +171,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
         kegunaan: "Catatan bimbingan skripsi, satu halaman per pembimbing",
         guna: "Mencatat setiap bimbingan skripsi Anda dengan Pembimbing I dan Pembimbing II, satu halaman untuk tiap pembimbing.",
         kapan: "Selama merampungkan skripsi menjelang ujian.",
-        judulLembar: "LEMBAR SKRIPSI",
+        judulLembar: "LEMBAR KONSULTASI SKRIPSI",
       },
       {
         kode: "pengesahan-skripsi",
