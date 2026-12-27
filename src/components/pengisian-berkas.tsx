@@ -251,7 +251,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             >
               <select
                 id="prodi"
-                className={gayaIsian}
+                className={`${gayaIsian} h-11.5`}
                 value={data.prodi}
                 aria-invalid={!!galat.prodi}
                 aria-describedby={
@@ -305,11 +305,12 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
 
           {pengesahan && (
             <Bagian judul="Tanggal pengesahan">
-              <div className="grid grid-cols-[1fr_1.7fr_1.1fr] gap-3 sm:max-w-md">
+              {/* Tanggal dan bulan tidak boleh lebih sempit dari isinya, supaya "September" utuh. */}
+              <div className="grid grid-cols-[minmax(max-content,1fr)_minmax(max-content,1.7fr)_minmax(0,1.1fr)] gap-3 max-[22rem]:grid-cols-[1fr_1.7fr] max-[22rem]:*:last:col-span-2 sm:max-w-md">
                 <Baris id="tanggal" label="Tanggal">
                   <select
                     id="tanggal"
-                    className={gayaIsian}
+                    className={`${gayaIsian} h-11.5`}
                     value={data.tanggal}
                     aria-invalid={!!galat.tanggal}
                     aria-describedby={galat.tanggal ? "tanggal-galat" : undefined}
@@ -325,7 +326,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 <Baris id="bulan" label="Bulan">
                   <select
                     id="bulan"
-                    className={gayaIsian}
+                    className={`${gayaIsian} h-11.5`}
                     value={data.bulan}
                     aria-invalid={!!galat.tanggal}
                     onChange={(e) => ubahData({ bulan: e.target.value })}
