@@ -104,19 +104,33 @@ export function useAksiBerkas(
 
 const gayaTombol =
   "inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 " +
-  "text-sm font-bold transition-[background-color,transform] active:scale-[0.97] sm:text-base " +
+  "text-sm font-bold transition-[background-color,transform] not-disabled:active:scale-[0.97] sm:text-base " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye";
 
 /** Di HP ikon di atas teks, supaya ketiga tombol muat sampai layar 320 px. */
 const gayaBerjajar = `${gayaTombol} max-sm:flex-1 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2 max-sm:leading-none`;
 
-export function TombolAksi({ aksi }: { aksi: ReturnType<typeof useAksiBerkas> }) {
+const gayaTerkunci = "disabled:cursor-not-allowed disabled:bg-garis disabled:text-redup";
+
+/** Ketiga tombol terkunci sampai semua isian lengkap dan benar. */
+export function TombolAksi({
+  aksi,
+  terkunci,
+  idAlasan,
+}: {
+  aksi: ReturnType<typeof useAksiBerkas>;
+  terkunci: boolean;
+  /** Elemen yang menjelaskan isian apa yang masih kurang. */
+  idAlasan: string;
+}) {
+  const kunci = { disabled: terkunci, "aria-describedby": terkunci ? idAlasan : undefined };
   return (
     <div className="mx-auto flex max-w-lg gap-2">
       <button
         type="submit"
         form="formulir"
-        className={`${gayaBerjajar} flex-1 bg-tinta text-white hover:bg-navy-tua`}
+        {...kunci}
+        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-utama text-atas-utama hover:bg-utama-tua`}
       >
         <IkonSimpan />
         Simpan PDF
@@ -124,7 +138,8 @@ export function TombolAksi({ aksi }: { aksi: ReturnType<typeof useAksiBerkas> })
       <button
         type="button"
         onClick={aksi.kirimWa}
-        className={`${gayaBerjajar} flex-1 bg-wa text-white hover:bg-wa-tua`}
+        {...kunci}
+        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-wa text-white hover:bg-wa-tua`}
       >
         <IkonWa />
         Kirim ke WA
@@ -132,7 +147,8 @@ export function TombolAksi({ aksi }: { aksi: ReturnType<typeof useAksiBerkas> })
       <button
         type="button"
         onClick={aksi.cetak}
-        className={`${gayaBerjajar} border-2 border-tinta bg-white hover:bg-oranye-muda`}
+        {...kunci}
+        className={`${gayaBerjajar} ${gayaTerkunci} disabled:border-garis border-2 border-tinta bg-kartu hover:bg-oranye-muda`}
       >
         <IkonCetak />
         Cetak
@@ -166,7 +182,7 @@ export function PanduanWa({
       onClose={onTutup}
       onClick={(e) => e.target === e.currentTarget && onTutup()}
       aria-labelledby="judul-wa"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl p-0 text-tinta backdrop:bg-black/50"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-kartu p-0 text-tinta backdrop:bg-black/50"
     >
       <div className="p-6">
         <h2 id="judul-wa" className="huruf-lebar text-xl font-bold">
@@ -194,7 +210,7 @@ export function PanduanWa({
           <button
             type="button"
             onClick={onTutup}
-            className={`${gayaTombol} border-2 border-tinta bg-white hover:bg-oranye-muda`}
+            className={`${gayaTombol} border-2 border-tinta bg-kartu hover:bg-oranye-muda`}
           >
             Tutup
           </button>

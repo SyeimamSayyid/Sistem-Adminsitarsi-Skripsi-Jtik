@@ -31,13 +31,13 @@ export function PilihLembar({
         <div className="relative grid grid-cols-3 rounded-xl bg-latar p-1.5">
           <span
             aria-hidden
-            className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-lg bg-tinta transition-transform duration-500 ease-gigi"
+            className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-lg bg-utama transition-transform duration-500 ease-gigi"
             style={{ transform: `translateX(${iTahap * 100}%)` }}
           />
           {TAHAP.map((t, i) => (
             <label
               key={t.nama}
-              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-2 py-3 text-center text-sm font-semibold leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
+              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-2 py-3 text-center text-sm font-semibold leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
             >
               <input
                 type="radio"
@@ -104,7 +104,7 @@ function KartuLembar({
           </span>
         </span>
       </span>
-      <span className="relative flex min-h-13 items-center justify-center border-t border-garis bg-white px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors duration-300 group-has-checked:border-oranye xl:text-base">
+      <span className="relative flex min-h-13 items-center justify-center border-t border-garis bg-kartu px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors duration-300 group-has-checked:border-oranye xl:text-base">
         {lembar.label}
       </span>
     </label>

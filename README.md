@@ -64,7 +64,11 @@ Lembar konsultasi berisi satu halaman untuk tiap pembimbing, rekap saran satu ha
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |
-| Ubah posisi teks, kop, atau tabel | `src/lib/tata-letak.ts` |
+| Ubah posisi teks, kop, atau tabel, dan tulisan "Paraf Sekjur" | `src/lib/tata-letak.ts` |
+| Ubah gambar tanda tangan dan paraf contoh di beranda dan tombol "?" | `src/lib/tinta.ts` |
+| Ubah gambar stempel contoh | `src/components/stempel.tsx` |
+| Ubah warna tema terang dan gelap | `src/app/globals.css` dan `src/lib/tema.ts` |
+| Ubah lama tampil versi Bersih, Sedang diisi, dan Telah diisi di beranda | `src/components/kipas-berkas.tsx` |
 | Ubah warna dan animasi halaman | `src/app/globals.css` |
 | Ganti logo halaman (bukan logo di lembar cetak) | `src/gambar`, dipakai di `src/components/logo.tsx` |
 

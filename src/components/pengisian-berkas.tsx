@@ -17,6 +17,7 @@ import { IsianDosen, TautanDataDosen } from "./isian-dosen";
 import { LogoGabungan, LogoUnmPutih, RodaLatar } from "./logo";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
+import { PilihTema } from "./pilih-tema";
 import { TumpukanKertas } from "./tumpukan-kertas";
 
 /** Bulan dan tahun tercetak di baris yang sama dengan tanggal. */
@@ -58,6 +59,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const wajib = jumlahWajib(lembar);
   const sisa = Object.keys(semuaGalat).length;
   const terisi = wajib - sisa;
+  const lengkap = sisa === 0;
   const halaman = useMemo(
     () => (aset ? susunLembar(lembar, data, aset.ukur) : []),
     [aset, lembar, data],
@@ -92,8 +94,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     if (halaman.length > 1 && milik >= 0) tukar(milik);
   }
 
-  /** Mengembalikan PDF, atau mengarahkan ke kolom pertama yang belum benar. */
-  async function siapkanPdf(): Promise<Blob | undefined> {
+  /** Menandai semua isian yang belum benar, lalu menuju yang pertama. */
+  function tunjukkanYangKurang() {
     setSudahDicek(true);
     const elemenSalah = (Object.keys(semuaGalat) as Kolom[])
       .map(elemenKolom)
@@ -101,8 +103,12 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       .sort((a, b) =>
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
       );
-    if (elemenSalah.length) {
-      menujuKolom(elemenSalah[0].id);
+    if (elemenSalah.length) menujuKolom(elemenSalah[0].id);
+  }
+
+  async function siapkanPdf(): Promise<Blob | undefined> {
+    if (!lengkap) {
+      tunjukkanYangKurang();
       return undefined;
     }
     const siap = aset ?? (await muatAset());
@@ -111,7 +117,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   }
 
   const namaPdf = `${lembar.namaBerkas} - ${data.nim.trim()}.pdf`;
-  const aksi = useAksiBerkas(siapkanPdf, namaPdf, sisa === 0);
+  const aksi = useAksiBerkas(siapkanPdf, namaPdf, lengkap);
   const { setGagal } = aksi;
 
   useEffect(() => {
@@ -148,12 +154,12 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     <>
       <header
         ref={kepala}
-        className="relative isolate overflow-hidden bg-oranye px-4 pt-7 pb-24 text-center sm:pt-9 sm:pb-28"
+        className="relative isolate overflow-hidden bg-kepala px-4 pt-7 pb-24 text-center sm:pt-9 sm:pb-28"
       >
         <RodaLatar
           lubang={65}
           putaran={-terisi}
-          className="absolute top-26 left-1/2 -z-1 size-[46rem] -translate-x-1/2 -translate-y-1/2 text-oranye-tua sm:top-30 sm:size-[60rem]"
+          className="absolute top-26 left-1/2 -z-1 size-[46rem] -translate-x-1/2 -translate-y-1/2 text-roda-kepala sm:top-30 sm:size-[60rem]"
         />
         <Link
           href="/"
@@ -161,7 +167,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         >
           Beranda
         </Link>
-        <LogoGabungan className="mt-9 w-full max-w-64 sm:mt-0 sm:max-w-sm" />
+        <PilihTema />
+        <LogoGabungan className="mt-10 w-full max-w-64 sm:max-w-sm md:mt-0" />
         <h1 className="huruf-lebar masuk mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">
           Berkas Skripsi JTIK
         </h1>
@@ -170,7 +177,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       {/* Versi ringkas kepala halaman; muncul setelah logo besar tergulir keluar layar. */}
       <div
         aria-hidden
-        className={`fixed inset-x-0 top-0 z-20 bg-tinta text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
+        className={`fixed inset-x-0 top-0 z-20 bg-navy text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <LogoUnmPutih className="size-12 shrink-0" />
@@ -191,7 +198,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         <form
           id="formulir"
           noValidate
-          className="grid min-w-0 content-start gap-10 rounded-2xl bg-white p-4 shadow-[0_18px_40px_-24px_rgb(11_24_57/0.5)] sm:p-7"
+          className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 shadow-[0_18px_40px_-24px_rgb(11_24_57/0.5)] sm:p-7"
           onFocus={(e) => saatFokus((e.target as HTMLElement).id)}
           onBlur={() => setAktif(undefined)}
           onSubmit={(e) => {
@@ -201,7 +208,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         >
           <div className="grid gap-5">
             <PilihLembar kode={kode} ukur={aset?.ukur} onPilih={pilihLembar} />
-            <PenjelasanLembar lembar={lembar} />
+            <PenjelasanLembar lembar={lembar} ukur={aset?.ukur} />
           </div>
 
           <Bagian judul="Data mahasiswa">
@@ -372,14 +379,14 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           <div className="mb-3 flex min-h-11 items-center justify-between gap-3 max-sm:flex-col max-sm:items-start">
             <h2 className="text-balance font-bold leading-tight">{lembar.namaBerkas}</h2>
             {halaman.length > 1 && (
-              <div className="flex shrink-0 rounded-lg bg-white p-1 text-sm font-semibold shadow-sm">
+              <div className="flex shrink-0 rounded-lg bg-kartu p-1 text-sm font-semibold shadow-sm">
                 {peran.map((p) => NAMA_PERAN[p]).map((t, i) => (
                   <button
                     key={t}
                     type="button"
                     aria-pressed={depan === i}
                     onClick={() => tukar(i)}
-                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye aria-pressed:bg-tinta aria-pressed:text-white"
+                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye aria-pressed:bg-utama aria-pressed:text-atas-utama"
                   >
                     {t}
                   </button>
@@ -403,23 +410,38 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 onPilih={menujuKolom}
               />
             ) : (
-              <div className="grid aspect-[595/842] place-items-center bg-white text-redup">
+              <div className="grid aspect-[595/842] place-items-center bg-white text-navy/75">
                 Memuat pratinjau…
               </div>
             )}
           </div>
 
-          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-white px-4 py-3 lg:static lg:mt-5 lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-kartu px-4 py-3 lg:static lg:mt-5 lg:border-0 lg:bg-transparent lg:p-0">
             <div role="alert" className="mb-2 text-sm font-medium text-galat empty:hidden">
-              {aksi.gagal ||
-                (sudahDicek && sisa > 0 && `Lengkapi ${sisa} isian dulu, baru PDF bisa dibuat.`)}
+              {aksi.gagal}
             </div>
             <div role="status" className="mb-2 text-sm font-medium empty:hidden">
               {aksi.tersimpan && "PDF tersimpan. Cek folder Unduhan (Download)."}
             </div>
-            <TombolAksi aksi={aksi} />
-            <p className="mt-2 text-center text-sm text-redup max-lg:hidden">
-              {sisa ? `${sisa} isian lagi.` : "Semua isian lengkap."} Cetak di kertas A4, skala 100%.
+            <TombolAksi aksi={aksi} terkunci={!lengkap} idAlasan="kelengkapan" />
+            <p id="kelengkapan" className="mt-2 text-center text-sm text-redup">
+              {lengkap ? (
+                <>
+                  Semua isian lengkap.
+                  <span className="max-lg:hidden"> Cetak di kertas A4, skala 100%.</span>
+                </>
+              ) : (
+                <>
+                  Lengkapi {sisa} isian lagi.{" "}
+                  <button
+                    type="button"
+                    onClick={tunjukkanYangKurang}
+                    className="cursor-pointer rounded py-1 font-semibold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye"
+                  >
+                    Tunjukkan
+                  </button>
+                </>
+              )}
             </p>
           </div>
         </section>

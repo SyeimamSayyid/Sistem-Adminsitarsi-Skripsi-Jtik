@@ -148,7 +148,7 @@ export function PilihDosen({
         <div
           ref={panel}
           hidden={!buka}
-          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-28 overflow-hidden rounded-lg border border-garis bg-white shadow-[0_16px_32px_-12px_rgb(11_24_57/0.45)] lg:scroll-mb-6"
+          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-28 overflow-hidden rounded-lg border border-garis bg-kartu shadow-[0_16px_32px_-12px_rgb(11_24_57/0.45)] lg:scroll-mb-6"
         >
           <ul
             id={`${id}-daftar`}
@@ -169,7 +169,7 @@ export function PilihDosen({
                 aria-disabled={!!alasan}
                 data-terpilih={d.nip === angkaNip(nipTerpilih)}
                 onClick={() => pilih(d)}
-                className="cursor-pointer rounded-md px-3 py-2 not-aria-disabled:hover:bg-oranye-muda aria-disabled:cursor-not-allowed aria-disabled:text-redup aria-selected:bg-oranye-muda data-[terpilih=true]:bg-tinta data-[terpilih=true]:text-white"
+                className="cursor-pointer rounded-md px-3 py-2 not-aria-disabled:hover:bg-oranye-muda aria-disabled:cursor-not-allowed aria-disabled:text-redup aria-selected:bg-oranye-muda data-[terpilih=true]:bg-utama data-[terpilih=true]:text-atas-utama"
               >
                 <span className="block font-semibold leading-snug">{d.nama}</span>
                 <span className="block text-sm tabular-nums opacity-75">
@@ -186,7 +186,7 @@ export function PilihDosen({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onManual(kueri ?? "")}
-                className="cursor-pointer rounded-lg bg-tinta px-4 py-2 text-sm font-bold text-white hover:bg-navy-tua"
+                className="cursor-pointer rounded-lg bg-utama px-4 py-2 text-sm font-bold text-atas-utama hover:bg-utama-tua"
               >
                 Tulis manual
               </button>

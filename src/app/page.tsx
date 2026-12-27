@@ -4,14 +4,24 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { IkonCetak, IkonPanah, IkonSimpan, IkonWa } from "@/components/ikon";
 import { HakCipta } from "@/components/hak-cipta";
+import { KipasBerkas } from "@/components/kipas-berkas";
 import { LogoGabungan, RodaLatar } from "@/components/logo";
 import { TombolMulai } from "@/components/pembuka";
-import { KertasMengisi, PeragaanPengisian } from "@/components/peragaan";
-import { Pratinjau } from "@/components/pratinjau";
-import { CONTOH } from "@/lib/contoh";
+import { PeragaanPengisian } from "@/components/peragaan";
+import { PilihTema } from "@/components/pilih-tema";
+import { PeragaanTandaTangan } from "@/components/tanda-tangan";
+import { CONTOH, samarkanPejabat } from "@/lib/contoh";
 import { cariLembar, TAHAP, type KodeLembar } from "@/lib/lembar";
 import { siapkanAset } from "@/lib/pdf";
 import { susunLembar } from "@/lib/tata-letak";
+import { tintaUntuk } from "@/lib/tinta";
+
+const YANG_MENANDATANGANI: [KodeLembar, string][] = [
+  ["konsultasi-proposal", "Pembimbing memberi paraf setiap bimbingan, lalu tanda tangan di bawahnya."],
+  ["pengesahan-proposal", "Pembimbing I dan II, koordinator prodi, dan ketua jurusan, beserta paraf Sekjur dan stempel jurusan."],
+  ["rekap-proposal", "Tiap penguji menulis saran perbaikan untuk setiap bab."],
+  ["revisi-proposal", "Sama seperti pengesahan, ditambah tanda tangan Penguji I dan II."],
+];
 
 /** Contoh lembar digambar saat build, dari tata letak yang sama dengan PDF-nya. */
 async function contohLembar() {
@@ -24,16 +34,24 @@ async function contohLembar() {
     berkas("fonts/Tinos-Bold.ttf"),
     berkas("logo-unm.jpg"),
   );
-  const gambar = (kode: KodeLembar) => susunLembar(cariLembar(kode)!, CONTOH, ukur)[0];
+  const gambar = (kode: KodeLembar) => {
+    const lembar = cariLembar(kode)!;
+    const halaman = samarkanPejabat(susunLembar(lembar, CONTOH, ukur)[0]);
+    return { kode, label: lembar.label, halaman, tinta: tintaUntuk(lembar, halaman) };
+  };
   return {
     // Yang paling belakang ditulis lebih dulu.
-    belakang: [
-      { letak: "kanan-luar", halaman: gambar("rekap-proposal") },
-      { letak: "kiri", halaman: gambar("pengesahan-proposal") },
-      { letak: "kanan", halaman: gambar("pengesahan-skripsi") },
+    kipas: [
+      { letak: "kanan-luar", ...gambar("rekap-proposal") },
+      { letak: "kiri", ...gambar("pengesahan-proposal") },
+      { letak: "kanan", ...gambar("pengesahan-skripsi") },
+      { letak: "depan", ...gambar("konsultasi-hasil") },
     ],
-    depan: gambar("konsultasi-hasil"),
-    peragaan: gambar("konsultasi-proposal"),
+    peragaan: gambar("konsultasi-proposal").halaman,
+    ditandatangani: YANG_MENANDATANGANI.map(([kode, keterangan]) => ({
+      ...gambar(kode),
+      keterangan,
+    })),
   };
 }
 
@@ -49,6 +67,7 @@ const PERSIAPAN = [
   ["Nama dan NIP Pembimbing I dan II", "Dosen JTIK cukup dicari di daftar, NIP-nya terisi sendiri."],
   ["Nama dan NIP Penguji I dan II", "Untuk lembar rekap saran dan pengesahan revisi."],
   ["Tanggal pengesahan", "Hanya untuk lembar pengesahan."],
+  ["Softfile proposal atau skripsi", "Dibawa saat meminta paraf Sekjur."],
 ];
 
 const HASIL = [
@@ -58,10 +77,11 @@ const HASIL = [
 ];
 
 export default async function Beranda() {
-  const { belakang, depan, peragaan } = await contohLembar();
+  const { kipas, peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-oranye px-4 pt-8 text-center sm:pt-10">
+      <header className="relative isolate overflow-hidden bg-kepala px-4 pt-18 text-center lg:pt-10">
+        <PilihTema />
         <LogoGabungan className="w-full max-w-80 sm:max-w-lg" />
         <h1 className="huruf-lebar masuk mx-auto mt-7 max-w-4xl text-balance text-[2rem] leading-[1.08] font-extrabold tracking-tight sm:text-6xl">
           Selamat datang di Berkas Skripsi JTIK UNM
@@ -74,21 +94,11 @@ export default async function Beranda() {
           <TombolMulai />
         </div>
 
-        <div aria-hidden className="relative mt-10 sm:mt-12">
-          <div className="absolute -top-3 left-1/2 -z-1 w-176 -translate-x-1/2 sm:top-10 sm:w-[125rem]">
-            <RodaLatar jumlah={56} tinggiGigi={5} className="roda-naik w-full text-tinta" />
+        <KipasBerkas lembar={kipas}>
+          <div className="absolute top-11 left-1/2 -z-1 w-176 -translate-x-1/2 sm:top-24 sm:w-[125rem]">
+            <RodaLatar jumlah={56} tinggiGigi={5} className="roda-naik w-full text-roda" />
           </div>
-          <div className="kipas mx-auto h-60 max-w-3xl pt-9 sm:h-72 sm:pt-0">
-            {belakang.map((l) => (
-              <div key={l.letak} data-letak={l.letak} className="kipas-kertas bg-white">
-                <Pratinjau halaman={l.halaman} />
-              </div>
-            ))}
-            <div data-letak="depan" className="kipas-kertas bg-white">
-              <KertasMengisi halaman={depan} />
-            </div>
-          </div>
-        </div>
+        </KipasBerkas>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -101,6 +111,21 @@ export default async function Beranda() {
             layar sama dengan yang tercetak.
           </p>
         </PeragaanPengisian>
+
+        <div className="mt-16 sm:mt-24">
+          <PeragaanTandaTangan lembar={ditandatangani}>
+            <h2 className="huruf-lebar text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Setelah dicetak, minta tanda tangan, paraf, dan stempel
+            </h2>
+            <p className="mt-3 text-pretty text-lg text-redup">
+              Semuanya dibubuhkan langsung di kertas, bukan dibuat oleh sistem ini.
+            </p>
+          </PeragaanTandaTangan>
+          <p className="mt-8 rounded-xl bg-oranye-muda p-4 text-pretty sm:p-5">
+            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silakan bawa softfile proposal
+            atau skripsi Anda.
+          </p>
+        </div>
 
         <h2 className="huruf-lebar mt-16 max-w-2xl text-balance text-3xl font-extrabold tracking-tight sm:mt-24 sm:text-4xl">
           Sebelas lembar, mengikuti tahap skripsi Anda
@@ -117,11 +142,11 @@ export default async function Beranda() {
                   <li key={l.kode}>
                     <Link
                       href={`/isi/${l.kode}`}
-                      className="group flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 transition-colors hover:bg-oranye focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye-tua"
+                      className="group flex items-center gap-3 rounded-xl bg-kartu px-4 py-3.5 transition-colors hover:bg-oranye hover:text-navy focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye-tua"
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block font-bold">{l.label}</span>
-                        <span className="block text-sm text-redup transition-colors group-hover:text-tinta">
+                        <span className="block text-sm text-redup transition-colors group-hover:text-navy">
                           {l.kegunaan}
                         </span>
                       </span>
@@ -136,7 +161,7 @@ export default async function Beranda() {
           ))}
         </ol>
 
-        <div className="mt-16 grid gap-10 rounded-2xl bg-tinta p-6 text-white sm:mt-20 sm:p-10 md:grid-cols-2 md:gap-14">
+        <div className="mt-16 grid gap-10 rounded-2xl bg-navy p-6 text-white sm:mt-20 sm:p-10 md:grid-cols-2 md:gap-14">
           <section>
             <h2 className="huruf-lebar text-2xl font-extrabold tracking-tight">Siapkan dulu</h2>
             <ul className="mt-5 grid gap-4">
@@ -153,7 +178,7 @@ export default async function Beranda() {
             <ul className="mt-5 grid gap-5">
               {HASIL.map((h) => (
                 <li key={h.judul} className="flex items-start gap-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-oranye text-tinta">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-oranye text-navy">
                     {h.ikon}
                   </span>
                   <div>

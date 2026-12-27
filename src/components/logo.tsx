@@ -7,14 +7,14 @@ import logoUnmPutih from "@/gambar/logo-unm-putih.png";
 export function LogoGabungan({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`masuk-logo mx-auto flex w-fit items-center gap-4 rounded-2xl bg-white px-5 py-4 sm:gap-7 sm:px-8 sm:py-5 ${className}`}
+      className={`masuk-logo mx-auto flex w-fit items-center gap-4 rounded-2xl bg-white px-5 py-4 dark:bg-lapis sm:gap-7 sm:px-8 sm:py-5 ${className}`}
     >
       <Image
         src={logoUnm}
         alt="Logo Universitas Negeri Makassar"
         loading="eager"
         sizes="8rem"
-        className="h-auto w-[34%] min-w-0"
+        className="h-auto w-[34%] min-w-0 dark:brightness-0 dark:invert"
       />
       <span aria-hidden className="w-0.75 shrink-0 self-stretch rounded-full bg-oranye" />
       <Image
@@ -22,7 +22,7 @@ export function LogoGabungan({ className = "" }: { className?: string }) {
         alt="Logo JTIK, Jurusan Teknik Informatika dan Komputer"
         loading="eager"
         sizes="17rem"
-        className="h-auto min-w-0 flex-1"
+        className="h-auto min-w-0 flex-1 dark:brightness-0 dark:invert"
       />
     </div>
   );

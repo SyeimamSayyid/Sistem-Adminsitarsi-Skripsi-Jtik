@@ -105,7 +105,7 @@ export function IsianDosen({
           {CARA.map(([kode, teks]) => (
             <label
               key={kode}
-              className="cursor-pointer rounded-md px-3 py-1.5 text-redup transition-colors hover:text-tinta has-checked:bg-tinta has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-oranye"
+              className="cursor-pointer rounded-md px-3 py-1.5 text-redup transition-colors hover:text-tinta has-checked:bg-utama has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-oranye"
             >
               <input
                 type="radio"
@@ -171,7 +171,7 @@ export function IsianDosen({
               <button
                 type="button"
                 onClick={selesaiUbah}
-                className="cursor-pointer rounded-lg bg-tinta px-4 py-2 font-bold text-white hover:bg-navy-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye"
+                className="cursor-pointer rounded-lg bg-utama px-4 py-2 font-bold text-atas-utama hover:bg-utama-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye"
               >
                 Selesai
               </button>

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Warna latar kepala halaman tampil seketika saat berpindah dari beranda. */
 export default function Halaman({ params }: Props) {
   return (
-    <Suspense fallback={<div className="h-80 bg-oranye" />}>
+    <Suspense fallback={<div className="h-80 bg-kepala" />}>
       <Isi params={params} />
     </Suspense>
   );

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const gayaIsian =
-  "w-full scroll-my-24 rounded-lg border border-garis bg-white px-3.5 py-2.5 text-base text-tinta outline-none " +
+  "w-full scroll-my-24 rounded-lg border border-garis bg-kartu px-3.5 py-2.5 text-base text-tinta outline-none " +
   "transition-[border-color,box-shadow] duration-200 hover:border-redup " +
   "focus-visible:border-tinta focus-visible:ring-4 focus-visible:ring-oranye/40 " +
   "aria-invalid:border-galat";

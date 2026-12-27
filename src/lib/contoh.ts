@@ -1,4 +1,5 @@
-import { DATA_KOSONG, type DataBerkas, type Kolom } from "./data";
+import { DATA_KOSONG, formatNip, type DataBerkas, type Kolom } from "./data";
+import { KETUA_JURUSAN, PRODI } from "./pejabat";
 import type { Halaman } from "./tata-letak";
 
 /** Data karangan untuk gambar dan animasi di beranda; NIP berakhiran 000 tidak dimiliki siapa pun. */
@@ -18,6 +19,27 @@ export const CONTOH: DataBerkas = {
   penguji2Nip: "198504042012042000",
 };
 
+const NIP_KOORDINATOR = "NIP. 19860606 201404 1 000";
+
+export const PEJABAT_CONTOH = { ketua: "Nama Ketua Jurusan", koordinator: "Nama Koordinator Prodi" };
+
+/**
+ * Lembar contoh di beranda diberi tanda tangan karangan, jadi nama dan NIP pejabat
+ * yang sebenarnya diganti dulu supaya tidak tampak seperti tanda tangan mereka.
+ */
+export function samarkanPejabat(halaman: Halaman): Halaman {
+  const { koordinator } = PRODI.ptik;
+  const pengganti = new Map([
+    [KETUA_JURUSAN.nama, PEJABAT_CONTOH.ketua],
+    [`NIP. ${formatNip(KETUA_JURUSAN.nip)}`, "NIP. 19750505 200012 1 000"],
+    [koordinator.nama, PEJABAT_CONTOH.koordinator],
+    [`NIP. ${formatNip(koordinator.nip)}`, NIP_KOORDINATOR],
+  ]);
+  return halaman.map((e) =>
+    e.k === "teks" ? { ...e, teks: pengganti.get(e.teks) ?? e.teks } : e,
+  );
+}
+
 /** Yang diketik di kolom pencarian dosen sebelum namanya dipilih dari daftar. */
 export const KATA_CARI = "pembimbing";
 
@@ -33,7 +55,10 @@ const LANGKAH: Langkah[] = [
 ];
 const JEDA = 350;
 
-export const LAMA_MENGISI = LANGKAH.reduce((n, l) => n + l.lama + JEDA, 0);
+const jumlahkan = (langkah: Langkah[]) => langkah.reduce((n, l) => n + l.lama + JEDA, 0);
+export const LAMA_MENGISI = jumlahkan(LANGKAH);
+/** Bagian sebelum mencari dosen. */
+export const LAMA_MENGETIK = jumlahkan(LANGKAH.filter((l) => l.cara !== "cari"));
 
 export type Adegan = {
   /** Bagian yang sudah terisi, 0 sampai 1. */
@@ -51,7 +76,13 @@ export function adeganPada(waktu: number): Adegan {
     const p = Math.min(Math.max((waktu - mulai) / lama, 0), 1);
     const isi = cara === "ketik" ? p : p >= (cara === "pilih" ? 0.6 : 0.85) ? 1 : 0;
     adegan.terisi[kolom] = isi;
-    if (kolom === "pembimbing1Nama") adegan.terisi.pembimbing1Nip = isi;
+    if (cara === "cari") {
+      // Animasi hanya mencari satu dosen; dosen lain di lembar ikut terisi bersamanya.
+      for (const p of ["pembimbing1", "pembimbing2", "penguji1", "penguji2"] as const) {
+        adegan.terisi[`${p}Nama`] = isi;
+        adegan.terisi[`${p}Nip`] = isi;
+      }
+    }
     if (waktu >= mulai && waktu < mulai + lama + JEDA) {
       adegan.aktif = kolom;
       if (cara === "cari" && !isi) adegan.mencari = p;
@@ -85,11 +116,18 @@ export function lembarSebagian(halaman: Halaman, terisi: Adegan["terisi"]): Hala
       const a = areaDi(e.x1, e.y1);
       return a && (terisi[a.kolom] ?? 0) < 1 ? [] : [e];
     }
-    const a = e.k === "teks" && areaDi(e.x, e.y);
+    if (e.k !== "teks") return [e];
+    // Jabatan dan NIP koordinator mengikuti program studi, walaupun bukan isian sendiri.
+    if (e.teks === PRODI.ptik.namaTandaTangan) return terisi.prodi ? [e] : [];
+    if (e.teks === NIP_KOORDINATOR) return [terisi.prodi ? e : { ...e, teks: "NIP. " }];
+    const a = areaDi(e.x, e.y);
     if (!a) return [e];
     const n = sisa.get(a) ?? 0;
     sisa.set(a, Math.max(n - e.teks.length, 0));
+    // Bagian yang memang sudah tercetak di lembar kosong tidak ikut dipotong.
     const awalan = e.teks.startsWith("NIP. ") ? 5 : 0;
-    return [{ ...e, teks: e.teks.slice(0, Math.max(n, awalan)) }];
+    const akhiran = / \(Penguji \d\)$/.exec(e.teks)?.[0] ?? "";
+    const isi = e.teks.slice(0, e.teks.length - akhiran.length);
+    return [{ ...e, teks: (isi.slice(0, Math.max(n, awalan)) + akhiran).trimStart() }];
   });
 }

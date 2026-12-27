@@ -219,5 +219,12 @@ export function setelahDicetak(lembar: Lembar): string {
     return "Berikan satu halaman ke tiap penguji. Kolom saran ditulis tangan.";
   }
   const penguji = lembar.penanggap ? "Penguji I dan II, " : "";
-  return `Minta tanda tangan Pembimbing I dan II, ${penguji}koordinator prodi, dan ketua jurusan.`;
+  return `Minta tanda tangan Pembimbing I dan II, ${penguji}koordinator prodi, dan ketua jurusan, beserta stempel jurusan dan paraf Sekjur (sekretaris jurusan).`;
+}
+
+/** Yang harus dibawa saat meminta paraf Sekjur; hanya untuk lembar pengesahan. */
+export function syaratParafSekjur(lembar: Lembar): string | undefined {
+  if (lembar.jenis !== "pengesahan") return undefined;
+  const berkas = lembar.kode.endsWith("proposal") ? "proposal" : "skripsi";
+  return `Saat meminta paraf Sekjur, silakan bawa softfile ${berkas} Anda.`;
 }

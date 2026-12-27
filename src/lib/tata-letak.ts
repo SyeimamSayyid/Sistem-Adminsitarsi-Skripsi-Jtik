@@ -20,6 +20,9 @@ export type Ukur = (teks: string, ukuran: number, tebal: boolean) => number;
 /** Kertas A4 dalam pt. */
 export const KERTAS = { lebar: 595.28, tinggi: 841.89 };
 
+/** Hapus baris yang memakainya di gambarPengesahan bila tulisan ini tidak perlu tercetak. */
+export const PARAF_SEKJUR = "Paraf Sekjur";
+
 const BATAS_KANAN = 572.2;
 const BATAS_BAWAH = 812;
 
@@ -397,6 +400,8 @@ function gambarPengesahan(lembar: LembarPengesahan, d: DataBerkas, ukur: Ukur, r
 
   y += 45.8;
   k.teks(258.7, y, "Mengetahui:");
+  // Tidak ada di template Word: penanda tempat paraf sekretaris jurusan, di samping jabatan ketua.
+  k.teks(X.kiri + ukur(JURUSAN, 12, false) + 8, y + 20.6, PARAF_SEKJUR, 9);
   y = pasangan(
     y + 20.6,
     66.2,

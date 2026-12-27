@@ -12,25 +12,71 @@
   font-weight: 700;
 }
 
-@theme inline {
+/* Gelap bila dipilih pengguna, atau bila perangkatnya gelap dan pengguna tidak memilih tema. */
+@custom-variant dark {
+  &:where([data-tema="gelap"], [data-tema="gelap"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-tema]), html:not([data-tema]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  /* Warna merek, sama di kedua tema. Kertas pratinjau juga selalu putih seperti hasil cetaknya. */
+  --color-navy: #12255a;
+  --color-oranye: #f6871f;
+  --color-oranye-tua: #e5760e;
+  --color-wa: #0a7d43;
+  --color-wa-tua: #086636;
+
+  /* Warna yang berganti di tema gelap. */
   --color-latar: #eff2f8;
+  --color-kartu: #fff;
   --color-tinta: #12255a;
-  --color-navy-tua: #0b1839;
   --color-redup: #54607d;
   --color-garis: #cbd3e3;
   --color-tautan: #1a56db;
-  --color-oranye: #f6871f;
-  --color-oranye-tua: #e5760e;
-  --color-oranye-muda: #fff1e3;
   --color-galat: #b3261e;
-  --color-wa: #0a7d43;
-  --color-wa-tua: #086636;
-  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --color-oranye-muda: #fff1e3;
+  --color-utama: #12255a;
+  --color-utama-tua: #0b1839;
+  --color-atas-utama: #fff;
+  --color-kepala: #f6871f;
+  --color-roda: #12255a;
+  --color-roda-kepala: #e5760e;
+  --color-lapis: rgb(18 37 90 / 0.14);
+
   --ease-gigi: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
-:root {
+@theme inline {
+  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+}
+
+html {
   color-scheme: light;
+
+  @variant dark {
+    color-scheme: dark;
+    --color-latar: #0a1129;
+    --color-kartu: #131e42;
+    --color-tinta: #e8edfa;
+    --color-redup: #a7b3d3;
+    --color-garis: #2f3d6b;
+    --color-tautan: #8fb5ff;
+    --color-galat: #ffa097;
+    --color-oranye-muda: #38291f;
+    --color-utama: #f6871f;
+    --color-utama-tua: #ff9f47;
+    --color-atas-utama: #0b1839;
+    --color-kepala: #101d4d;
+    --color-roda: #e5760e;
+    --color-roda-kepala: #1b2b66;
+    --color-lapis: rgb(255 255 255 / 0.1);
+  }
 }
 
 body {
@@ -237,6 +283,132 @@ dialog[open] {
   --naik: -10px;
 }
 
+.kertas-baru {
+  animation: kertas-baru 0.5s ease-out;
+}
+
+@keyframes kertas-baru {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Garis di bawah nama versi yang sedang tampil, penuh saat waktunya berganti. */
+.sisa-waktu {
+  animation: sisa-waktu linear;
+}
+
+@keyframes sisa-waktu {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- Tanda tangan, paraf, dan stempel di lembar contoh ---------- */
+
+.tinta {
+  pointer-events: none;
+}
+
+.tinta > path {
+  fill: none;
+  stroke: #1f3fb0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+}
+
+.tinta[data-keadaan="tunggu"] > :is(path, g) {
+  opacity: 0;
+}
+
+.tinta[data-keadaan="tulis"] > path {
+  animation: gores 0.5s ease-in-out backwards;
+}
+
+@keyframes gores {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  2% {
+    opacity: 1;
+  }
+}
+
+.cap {
+  opacity: 0.85;
+}
+
+.cap circle {
+  fill: none;
+  stroke: #6a2fa0;
+}
+
+.cap text {
+  font-weight: 800;
+  fill: #6a2fa0;
+}
+
+.gagang {
+  opacity: 0;
+}
+
+.tinta[data-keadaan="tulis"] .cap {
+  animation: cap 1.5s backwards;
+}
+
+.tinta[data-keadaan="tulis"] .gagang {
+  animation: gagang 1.5s ease-in-out backwards;
+}
+
+/* Capnya baru terlihat setelah gagangnya menyentuh kertas. */
+@keyframes cap {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  43% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes gagang {
+  0% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+  15% {
+    opacity: 1;
+  }
+  38% {
+    transform: none;
+  }
+  45%,
+  55% {
+    transform: translateY(5px);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
+/* Centang di panduan muncul saat pemiliknya selesai menandatangani. */
+.centang {
+  animation: centang 0.35s var(--ease-gigi) backwards;
+}
+
+@keyframes centang {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
 /* ---------- Peragaan pengisian ---------- */
 
 .kursor {
@@ -266,6 +438,7 @@ dialog[open] {
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
