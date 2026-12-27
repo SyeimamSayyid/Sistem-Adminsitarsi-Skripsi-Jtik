@@ -1,0 +1,271 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Tinos Lembar";
+  src: url("/fonts/Tinos-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Tinos Lembar";
+  src: url("/fonts/Tinos-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
+@theme inline {
+  --color-latar: #eff2f8;
+  --color-tinta: #12255a;
+  --color-navy-tua: #0b1839;
+  --color-redup: #54607d;
+  --color-garis: #cbd3e3;
+  --color-tautan: #1a56db;
+  --color-oranye: #f6871f;
+  --color-oranye-tua: #e5760e;
+  --color-oranye-muda: #fff1e3;
+  --color-galat: #b3261e;
+  --color-wa: #0a7d43;
+  --color-wa-tua: #086636;
+  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --ease-gigi: cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-latar);
+  color: var(--color-tinta);
+}
+
+@utility huruf-lebar {
+  font-stretch: 116%;
+}
+
+/* ---------- Roda gigi di latar ---------- */
+
+.roda {
+  transform-origin: 100px 100px;
+  transition: transform 0.6s var(--ease-gigi);
+}
+
+/* ---------- Kertas pratinjau ---------- */
+
+/* Harus sama dengan pengaturan font di lib/pdf.ts agar pratinjau tidak meleset. */
+.lembar text {
+  font-family: "Tinos Lembar", "Times New Roman", serif;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  white-space: pre;
+  fill: #000;
+}
+
+.lembar :is(text, line, image) {
+  pointer-events: none;
+}
+
+.area {
+  fill: transparent;
+  cursor: pointer;
+  transition: fill 0.25s;
+}
+
+.area:hover {
+  fill: rgb(246 135 31 / 0.14);
+}
+
+.area[data-salah="true"] {
+  fill: rgb(179 38 30 / 0.13);
+}
+
+.area[data-aktif="true"] {
+  fill: rgb(246 135 31 / 0.38);
+}
+
+.kertas {
+  grid-area: 1 / 1;
+  transition: transform 0.45s ease;
+}
+
+.kertas[data-depan="true"] {
+  z-index: 1;
+}
+
+.kertas[data-depan="false"] {
+  cursor: pointer;
+  transform: translate(10px, 10px) rotate(1.4deg);
+}
+
+/* Kertas belakang ditarik ke samping dulu, baru diletakkan di atas. */
+.kertas[data-ditarik="true"] {
+  animation: tarik 0.5s ease-in-out;
+}
+
+@keyframes tarik {
+  0% {
+    z-index: 0;
+    transform: translate(10px, 10px) rotate(1.4deg);
+  }
+  49% {
+    z-index: 0;
+  }
+  50% {
+    z-index: 2;
+    transform: translate(42%, 4px) rotate(4deg);
+  }
+  100% {
+    z-index: 2;
+    transform: none;
+  }
+}
+
+.masuk-kertas {
+  animation: masuk-kertas 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes masuk-kertas {
+  from {
+    opacity: 0;
+    transform: translateY(36px) rotate(-1.6deg);
+  }
+}
+
+.masuk {
+  /* Bukan "both": setelah selesai, daftar dosen harus bisa tampil di atas bagian berikutnya. */
+  animation: masuk 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes masuk {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.masuk-logo {
+  animation: masuk-logo 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+@keyframes masuk-logo {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.92);
+  }
+}
+
+dialog[open] {
+  animation: masuk 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------- Empat lembar di halaman pengenalan ---------- */
+
+/* Roda navy naik dari bawah sambil berputar, membawa lembar di depannya. */
+.roda-naik {
+  animation: roda-naik 1.3s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+
+@keyframes roda-naik {
+  from {
+    transform: translateY(18%) rotate(-28deg);
+  }
+}
+
+.kipas {
+  display: grid;
+  justify-items: center;
+}
+
+.kipas-kertas {
+  --geser: 0%;
+  --putar: 0deg;
+  --naik: 0px;
+  grid-area: 1 / 1;
+  align-self: start;
+  width: min(15rem, 48vw);
+  box-shadow: 0 18px 36px -14px rgb(11 24 57 / 0.5);
+  transform: translate(var(--geser), var(--naik)) rotate(var(--putar));
+  transform-origin: 50% 120%;
+  transition: transform 0.6s var(--ease-gigi);
+  animation: naik-kertas 0.9s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.kipas-kertas[data-letak="kiri"] {
+  --geser: -62%;
+  --putar: -7deg;
+  --naik: 26px;
+}
+
+.kipas-kertas:is([data-letak="kanan"], [data-letak="kanan-luar"]) {
+  --geser: 62%;
+  --putar: 7deg;
+  --naik: 26px;
+}
+
+/* Di HP dan tablet hanya muat tiga lembar, jadi rekap saran menempati sisi kanan. */
+@media (width < 64rem) {
+  .kipas-kertas[data-letak="kanan"] {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .kipas-kertas[data-letak="kanan-luar"] {
+    --geser: 134%;
+    --putar: 15deg;
+    --naik: 86px;
+  }
+}
+
+.kipas:hover .kipas-kertas[data-letak="kiri"] {
+  --geser: -78%;
+  --putar: -10deg;
+}
+
+.kipas:hover .kipas-kertas:is([data-letak="kanan"], [data-letak="kanan-luar"]) {
+  --geser: 78%;
+  --putar: 10deg;
+}
+
+@media (width >= 64rem) {
+  .kipas:hover .kipas-kertas[data-letak="kanan-luar"] {
+    --geser: 156%;
+    --putar: 19deg;
+  }
+}
+
+.kipas:hover .kipas-kertas[data-letak="depan"] {
+  --naik: -10px;
+}
+
+/* ---------- Peragaan pengisian ---------- */
+
+.kursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  background: currentColor;
+  animation: kedip 1s steps(2, jump-none) infinite;
+}
+
+@keyframes kedip {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes naik-kertas {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
