@@ -1,6 +1,6 @@
 import fontkit, { type Font } from "@pdf-lib/fontkit";
 import { PDFDocument, rgb } from "pdf-lib";
-import { KERTAS, type Halaman, type Ukur } from "./tata-letak";
+import { KERTAS, type Halaman, type Ukur } from "./kanvas";
 
 export type Aset = {
   biasa: Uint8Array;

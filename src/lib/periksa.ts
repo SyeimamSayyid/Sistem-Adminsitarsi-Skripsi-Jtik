@@ -1,28 +1,48 @@
 import { rapikan, tanggalValid, type DataBerkas, type Galat, type Kolom } from "./data";
 import { angkaNip, masihSama, namaInti, pemilikNip } from "./dosen";
-import type { Lembar } from "./lembar";
+import type { Lembar, PeranValidator } from "./lembar";
 import type { Pejabat } from "./pejabat";
 
-export type Peran = "pembimbing1" | "pembimbing2" | "penguji1" | "penguji2";
+export type PeranUtama = "pembimbing1" | "pembimbing2" | "penguji1" | "penguji2";
+export type Peran = PeranUtama | PeranValidator;
 
-export const NAMA_PERAN: Record<Peran, string> = {
+export const NAMA_PERAN_UTAMA: Record<PeranUtama, string> = {
   pembimbing1: "Pembimbing I",
   pembimbing2: "Pembimbing II",
   penguji1: "Penguji I",
   penguji2: "Penguji II",
 };
 
-const SEMUA_PERAN = Object.keys(NAMA_PERAN) as Peran[];
+export const NAMA_PERAN: Record<Peran, string> = {
+  ...NAMA_PERAN_UTAMA,
+  sistem1: "Validator I",
+  sistem2: "Validator II",
+  media1: "Validator I",
+  media2: "Validator II",
+  angket1: "Validator I",
+  angket2: "Validator II",
+};
+
+const PERAN_UTAMA = Object.keys(NAMA_PERAN_UTAMA) as PeranUtama[];
+/** Satu dosen hanya boleh memegang satu peran di tiap kelompok; validator sistem boleh juga memvalidasi angket. */
+const KELOMPOK_PERAN: Peran[][] = [PERAN_UTAMA, ["sistem1", "sistem2"], ["media1", "media2"], ["angket1", "angket2"]];
+const sekelompok = (peran: Peran) => KELOMPOK_PERAN.find((k) => k.includes(peran)) ?? [];
 
 /** Dosen yang tercetak di lembar ini, sesuai urutan isiannya. */
 export function peranTercetak(lembar: Lembar): Peran[] {
   if (lembar.jenis === "rekap") return ["penguji1", "penguji2"];
-  if (lembar.jenis === "pengesahan" && lembar.penanggap) return SEMUA_PERAN;
+  if (lembar.jenis === "validasi") return lembar.validator;
+  if (lembar.jenis === "pengesahan" && lembar.penanggap) return PERAN_UTAMA;
   return ["pembimbing1", "pembimbing2"];
 }
 
 /** Rekap saran hanya memuat nama dosen, tetapi NIP-nya tetap wajib diisi. */
 export const nipTercetak = (lembar: Lembar) => lembar.jenis !== "rekap";
+
+/** Format penilaian lembar validasi tidak memuat program studi. */
+export const prodiTercetak = (lembar: Lembar) => lembar.jenis !== "validasi" || lembar.format === "lembar";
+
+export const bertanggal = (lembar: Lembar) => lembar.jenis === "pengesahan" || lembar.jenis === "validasi";
 
 const WAJIB_MAHASISWA: [Kolom, string][] = [
   ["nama", "Isi nama lengkap."],
@@ -36,12 +56,15 @@ function daftarWajib(lembar: Lembar): [Kolom, string][] {
     [`${p}Nama`, `Isi nama ${NAMA_PERAN[p]}.`],
     [`${p}Nip`, `NIP ${NAMA_PERAN[p]} wajib diisi.`],
   ]);
-  return [...WAJIB_MAHASISWA, ...dosen];
+  return [
+    ...WAJIB_MAHASISWA.filter(([kolom]) => kolom !== "prodi" || prodiTercetak(lembar)),
+    ...dosen,
+  ];
 }
 
 /** Jumlah isian yang harus lengkap; tanggal, bulan, dan tahun dihitung satu. */
 export function jumlahWajib(lembar: Lembar): number {
-  return daftarWajib(lembar).length + (lembar.jenis === "pengesahan" ? 1 : 0);
+  return daftarWajib(lembar).length + (bertanggal(lembar) ? 1 : 0);
 }
 
 /** Orang yang sama walaupun gelarnya ditulis berbeda. */
@@ -57,9 +80,9 @@ const isiPeran = (d: DataBerkas, p: Peran): Pejabat => ({
   nip: d[`${p}Nip`],
 });
 
-/** Peran lain yang sudah ditempati dosen ini; satu dosen hanya boleh memegang satu peran. */
+/** Peran lain yang sudah ditempati dosen ini di kelompok yang sama. */
 export function peranLain(d: DataBerkas, dosen: Pejabat, peran: Peran): Peran | undefined {
-  return SEMUA_PERAN.find((p) => p !== peran && dosenSama(dosen, isiPeran(d, p)));
+  return sekelompok(peran).find((p) => p !== peran && dosenSama(dosen, isiPeran(d, p)));
 }
 
 /** Kesalahan yang langsung diberi tahu, tanpa menunggu tombol simpan ditekan. */
@@ -68,7 +91,7 @@ export function periksaDosen(d: DataBerkas, lembar: Lembar): Galat {
   const galat: Galat = {};
   tercetak.forEach((p, i) => {
     const dosen = isiPeran(d, p);
-    const ganda = SEMUA_PERAN.find((lain) => {
+    const ganda = sekelompok(p).find((lain) => {
       const urutan = tercetak.indexOf(lain);
       // Di antara dua isian yang tampil, cukup yang belakangan yang ditandai.
       return lain !== p && urutan < i && dosenSama(dosen, isiPeran(d, lain));
@@ -96,7 +119,7 @@ export function periksa(d: DataBerkas, lembar: Lembar): Galat {
     if (!terisi) galat[kolom] = pesan;
   }
   if (d.nim.trim() && !/^\d+$/.test(d.nim.trim())) galat.nim = "NIM hanya berisi angka.";
-  if (lembar.jenis === "pengesahan" && !tanggalValid(d)) {
+  if (bertanggal(lembar) && !tanggalValid(d)) {
     galat.tanggal = "Tanggal tidak ada di kalender. Periksa lagi.";
   }
   return galat;

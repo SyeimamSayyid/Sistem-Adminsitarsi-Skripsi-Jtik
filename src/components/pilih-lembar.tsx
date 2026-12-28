@@ -1,10 +1,18 @@
 import { useMemo } from "react";
 import { DATA_KOSONG } from "@/lib/data";
-import { TAHAP, type KodeLembar, type Lembar } from "@/lib/lembar";
+import { INSTRUMEN, TAHAP, type KodeLembar, type Lembar } from "@/lib/lembar";
 import { susunLembar, type Ukur } from "@/lib/tata-letak";
 import { Pratinjau } from "./pratinjau";
 
-/** Pemilih dua langkah: tahap skripsi dulu, lalu jenis lembar di tahap itu. */
+const KOLOM_KARTU: Record<number, string> = {
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-4",
+};
+
+const instrumenLembar = (l?: Lembar) => (l?.jenis === "validasi" ? l.instrumen : undefined);
+
+/** Pemilih bertahap: tahap skripsi, jenis lembar, lalu yang divalidasi khusus untuk lembar validasi. */
 export function PilihLembar({
   kode,
   ukur,
@@ -16,28 +24,32 @@ export function PilihLembar({
 }) {
   const iTahap = TAHAP.findIndex((t) => t.lembar.some((l) => l.kode === kode));
   const tahap = TAHAP[iTahap];
-  const label = tahap.lembar.find((l) => l.kode === kode)?.label;
+  const kini = tahap.lembar.find((l) => l.kode === kode);
+  // Lembar validasi punya versi untuk tiap instrumen; kartunya cukup satu per jenis.
+  const kartu = tahap.lembar.filter((l) => instrumenLembar(l) === instrumenLembar(kini));
+  const versi = instrumenLembar(kini) ? tahap.lembar.filter((l) => l.label === kini?.label) : [];
 
   /** Pindah tahap mempertahankan jenis lembar; skripsi tidak punya lembar revisi. */
   const pilihTahap = (i: number) => {
     const tujuan = TAHAP[i].lembar;
-    onPilih((tujuan.find((l) => l.label === label) ?? tujuan[1]).kode);
+    const cocok = tujuan.find((l) => l.label === kini?.label) ?? tujuan.find((l) => l.jenis === kini?.jenis);
+    onPilih((cocok ?? tujuan[0]).kode);
   };
 
   return (
     <div className="grid gap-5">
       <fieldset>
         <legend className="sr-only">Tahap skripsi</legend>
-        <div className="relative grid grid-cols-3 rounded-xl bg-latar p-1.5">
+        <div className="relative grid grid-cols-4 rounded-xl bg-latar p-1.5">
           <span
             aria-hidden
-            className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-lg bg-utama transition-transform duration-500 ease-gigi"
+            className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-lg bg-utama transition-transform duration-500 ease-gigi"
             style={{ transform: `translateX(${iTahap * 100}%)` }}
           />
           {TAHAP.map((t, i) => (
             <label
               key={t.nama}
-              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-2 py-3 text-center text-sm font-semibold leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
+              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-1 py-3 text-center text-sm font-semibold leading-tight max-[24rem]:text-xs text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
             >
               <input
                 type="radio"
@@ -54,10 +66,8 @@ export function PilihLembar({
 
       <fieldset key={iTahap} className="masuk">
         <legend className="sr-only">Jenis lembar</legend>
-        <div
-          className={`grid gap-3 ${tahap.lembar.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}
-        >
-          {tahap.lembar.map((l) => (
+        <div className={`grid gap-3 ${KOLOM_KARTU[kartu.length]}`}>
+          {kartu.map((l) => (
             <KartuLembar
               key={l.kode}
               lembar={l}
@@ -68,6 +78,34 @@ export function PilihLembar({
           ))}
         </div>
       </fieldset>
+
+      {versi.length > 0 && (
+        <fieldset className="masuk">
+          <legend className="mb-2 font-semibold">Yang divalidasi</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-latar p-1.5">
+            {versi.map((l) => {
+              const instrumen = instrumenLembar(l);
+              return (
+                instrumen && (
+                  <label
+                    key={l.kode}
+                    className="grid min-h-11 cursor-pointer place-items-center rounded-lg px-2 text-center text-sm font-semibold text-redup transition-colors duration-300 hover:text-tinta has-checked:bg-utama has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
+                  >
+                    <input
+                      type="radio"
+                      name="instrumen"
+                      className="sr-only"
+                      checked={l.kode === kode}
+                      onChange={() => onPilih(l.kode)}
+                    />
+                    {INSTRUMEN[instrumen].nama}
+                  </label>
+                )
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }

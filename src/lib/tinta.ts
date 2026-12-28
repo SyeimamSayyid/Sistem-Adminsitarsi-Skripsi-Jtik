@@ -49,6 +49,9 @@ const PARAF = [
   "M4 5C3 16 10 21 14 10C16 2 19 13 16 20C14 14 24 8 30 10",
 ];
 
+/** Tanda centang di kolom skala, dari garis dasar nomor barisnya. */
+const CENTANG = "M0 -5L4 1L13 -13";
+
 /** Baris tulisan tangan: rangkaian kata berupa gelombang kecil, selalu sama untuk benih yang sama. */
 function tulisan(lebar: number, benih: number): { d: string; x: number }[] {
   let n = benih;
@@ -95,13 +98,15 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     for (const k of tulisan(lebar, benih)) gores(k.d, x + k.x, y, 1, 80);
   };
   /** `y` adalah garis dasar nama; tanda tangan berada di ruang kosong di atasnya. */
-  const tandaTangan = (oleh: string, nama: string, i: number, skala = 0.95) => {
-    const n = teks.findLast((e) => e.tebal && e.teks === nama);
-    if (!n) return;
+  const bubuhkan = (oleh: string, x: number, y: number, i: number, skala = 0.95) => {
     const tarikan = TANDA_TANGAN[i % TANDA_TANGAN.length];
     tarikan.forEach((d, j) =>
-      gores(d, n.x + 8, n.y - 12 - 45 * skala, skala, j ? 200 : 700, j ? 120 : 60, oleh),
+      gores(d, x + 8, y - 12 - 45 * skala, skala, j ? 200 : 700, j ? 120 : 60, oleh),
     );
+  };
+  const tandaTangan = (oleh: string, nama: string, i: number, skala?: number) => {
+    const n = teks.findLast((e) => e.tebal && e.teks === nama);
+    if (n) bubuhkan(oleh, n.x, n.y, i, skala);
   };
 
   if (lembar.jenis === "konsultasi") {
@@ -127,6 +132,40 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     });
     return goresan;
   }
+
+  if (lembar.jenis === "validasi") {
+    /** Tujuan, aspek, dan indikator di lembar validasi ditulis sendiri; di penilaiannya sudah tercetak. */
+    const isiSendiri = lembar.format === "lembar";
+    const tujuan = isiSendiri && teks.find((e) => e.tebal && e.teks === "Tujuan");
+    if (tujuan) {
+      tulis(tujuan.x, tujuan.y + 16, 400, 23);
+      tulis(tujuan.x, tujuan.y + 32, 230, 57);
+    }
+    /** Letak centang di kolom skala 3, 4, dan 5. */
+    const [tiga, empat, lima] = isiSendiri ? [446, 472, 498] : [439, 470, 501];
+    // Nomor baris tabel penilaian adalah satu-satunya angka di kolom paling kiri.
+    const nomor = teks.filter((e) => e.x < 97 && /^\d+$/.test(e.teks));
+    nomor.forEach(({ y }, i) => {
+      if (isiSendiri) {
+        tulis(104, y, [82, 60, 74][i % 3], 19 + i);
+        tulis(209, y, [160, 130, 168][i % 3], 47 + i);
+      }
+      gores(CENTANG, [lima, empat, lima, tiga][i % 4], y, 1, 160, isiSendiri ? 0 : 120);
+    });
+    // Komentar ditulis di dua baris titik-titik pertama.
+    const titik = teks.filter((e) => e.x < 97 && /^\.{40,}$/.test(e.teks));
+    titik.slice(0, 2).forEach((e, i) => tulis(e.x + 2, e.y - 2, [400, 240][i], 29 + i));
+    const layak = teks.find((e) => e.teks === "Layak digunakan di lapangan");
+    if (layak) gores(CENTANG, layak.x - 31, layak.y + 2, 1.2, 220, 200);
+    const kota = teks.find((e) => e.teks === "Makassar,");
+    if (kota) tulis(kota.x + 54, kota.y - 2, 90, 61);
+    // Nama validator tercetak satu baris di atas NIP-nya.
+    const nip = teks.findLast((e) => e.teks === "NIP.");
+    if (nip) bubuhkan("Validator", nip.x, nip.y - 14, 2);
+    return goresan;
+  }
+
+  if (lembar.jenis !== "pengesahan") return goresan;
 
   tandaTangan("Pembimbing I", CONTOH.pembimbing1Nama, 0);
   tandaTangan("Pembimbing II", CONTOH.pembimbing2Nama, 1);

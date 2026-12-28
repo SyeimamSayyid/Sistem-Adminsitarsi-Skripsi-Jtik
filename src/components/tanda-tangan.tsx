@@ -15,7 +15,7 @@ export type LembarContoh = {
   tinta: Goresan[];
 };
 
-/** Lembar yang sudah dicetak, lalu diparaf dan ditandatangani saat bagian ini terlihat. */
+/** Lembar yang sudah dicetak, lalu diparaf dan ditandatangani saat lembarnya terlihat. */
 export function PeragaanTandaTangan({
   lembar,
   children,
@@ -23,25 +23,8 @@ export function PeragaanTandaTangan({
   lembar: LembarContoh[];
   children: ReactNode;
 }) {
-  const daftar = useRef<HTMLUListElement>(null);
-  const [terlihat, setTerlihat] = useState(false);
   const [putaran, setPutaran] = useState(0);
   const kurangiGerak = useKurangiGerak();
-  const keadaan = kurangiGerak ? "selesai" : terlihat ? "tulis" : "tunggu";
-
-  useEffect(() => {
-    if (!daftar.current) return;
-    const pengamat = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        setTerlihat(true);
-        pengamat.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    pengamat.observe(daftar.current);
-    return () => pengamat.disconnect();
-  }, []);
 
   return (
     <section>
@@ -57,18 +40,60 @@ export function PeragaanTandaTangan({
           </button>
         )}
       </div>
-      <ul ref={daftar} className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+      <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
         {lembar.map((l, i) => (
-          <li key={l.kode} className="min-w-0">
-            <div className="relative bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)]">
-              <Pratinjau halaman={l.halaman} />
-              <Tinta key={putaran} goresan={l.tinta} tunda={i * 500} keadaan={keadaan} />
-            </div>
-            <h3 className="mt-4 text-lg font-bold leading-snug">{l.label}</h3>
-            <p className="mt-1 text-pretty text-sm text-redup sm:text-base">{l.keterangan}</p>
-          </li>
+          <Kartu key={l.kode} lembar={l} tunda={i * 500} putaran={putaran} diam={kurangiGerak} />
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Tiap lembar menunggu sampai terlihat, karena di HP daftarnya lebih panjang dari layar. */
+function Kartu({
+  lembar,
+  tunda,
+  putaran,
+  diam,
+}: {
+  lembar: LembarContoh;
+  tunda: number;
+  putaran: number;
+  diam: boolean;
+}) {
+  const kertas = useRef<HTMLDivElement>(null);
+  const [terlihat, setTerlihat] = useState(false);
+
+  useEffect(() => {
+    if (!kertas.current) return;
+    const pengamat = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setTerlihat(true);
+        pengamat.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    pengamat.observe(kertas.current);
+    return () => pengamat.disconnect();
+  }, []);
+
+  return (
+    <li className="min-w-0">
+      <div
+        ref={kertas}
+        className="relative bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)]"
+      >
+        <Pratinjau halaman={lembar.halaman} />
+        <Tinta
+          key={putaran}
+          goresan={lembar.tinta}
+          tunda={tunda}
+          keadaan={diam ? "selesai" : terlihat ? "tulis" : "tunggu"}
+        />
+      </div>
+      <h3 className="mt-4 text-lg font-bold leading-snug">{lembar.label}</h3>
+      <p className="mt-1 text-pretty text-sm text-redup sm:text-base">{lembar.keterangan}</p>
+    </li>
   );
 }

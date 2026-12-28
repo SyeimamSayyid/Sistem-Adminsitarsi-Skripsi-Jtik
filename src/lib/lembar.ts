@@ -9,7 +9,22 @@ export type KodeLembar =
   | "revisi-hasil"
   | "konsultasi-skripsi"
   | "pengesahan-skripsi"
-  | "rekap-tutup";
+  | "rekap-tutup"
+  | `validasi-${Instrumen}`
+  | `penilaian-${Instrumen}`;
+
+/** Yang divalidasi. */
+export type Instrumen = "sistem" | "media" | "angket";
+
+/** Validator tiap instrumen bisa berbeda, jadi disimpan terpisah. */
+export type PeranValidator = `${Instrumen}${1 | 2}`;
+
+/** `cetak` adalah sebutannya di judul lembar. */
+export const INSTRUMEN: Record<Instrumen, { nama: string; cetak: string; sebelum: string }> = {
+  sistem: { nama: "Sistem", cetak: "Uji Sistem", sebelum: "sebelum dipakai untuk menguji sistem" },
+  media: { nama: "Media", cetak: "Media", sebelum: "sebelum media dipakai dalam penelitian" },
+  angket: { nama: "Angket", cetak: "Angket Penelitian", sebelum: "sebelum disebar ke responden" },
+};
 
 type Dasar = {
   kode: KodeLembar;
@@ -41,7 +56,55 @@ export type LembarRekap = Dasar & {
   bagian: string[];
 };
 
-export type Lembar = LembarKonsultasi | LembarPengesahan | LembarRekap;
+/**
+ * Lembar yang diisi validator: `lembar` adalah lembar validasinya, `penilaian` menilai lembar validasi itu.
+ * Isinya ada di `validasi.ts` dan templat Word-nya di `public/templat`.
+ */
+export type LembarValidasi = Dasar & {
+  jenis: "validasi";
+  format: "lembar" | "penilaian";
+  instrumen: Instrumen;
+  validator: PeranValidator[];
+};
+
+export type Lembar = LembarKonsultasi | LembarPengesahan | LembarRekap | LembarValidasi;
+
+export const PENJELASAN_VALIDASI =
+  "Validasi sistem, angket, atau media merupakan salah satu langkah wajib dalam skripsi. " +
+  "Tiap validasi membutuhkan 2 dosen validator. Contohnya, kalau Anda memvalidasi sistem dan angket, " +
+  "siapkan 2 validator untuk sistem dan 2 validator untuk angket.";
+
+function lembarValidasi(instrumen: Instrumen): LembarValidasi[] {
+  const { cetak, sebelum } = INSTRUMEN[instrumen];
+  const validator: PeranValidator[] = [`${instrumen}1`, `${instrumen}2`];
+  const sebutan = cetak.toLowerCase();
+  return [
+    {
+      kode: `validasi-${instrumen}`,
+      jenis: "validasi",
+      format: "lembar",
+      instrumen,
+      label: "Lembar validasi",
+      namaBerkas: `Lembar Validasi Instrumen ${cetak}`,
+      kegunaan: "Untuk sistem, media, atau angket, satu rangkap per validator",
+      guna: `Tempat dosen validator menilai instrumen ${sebutan} Anda, satu rangkap untuk tiap validator.`,
+      kapan: `Setelah instrumen selesai disusun, ${sebelum}.`,
+      validator,
+    },
+    {
+      kode: `penilaian-${instrumen}`,
+      jenis: "validasi",
+      format: "penilaian",
+      instrumen,
+      label: "Penilaian lembar validasi",
+      namaBerkas: `Penilaian Lembar Validasi ${cetak}`,
+      kegunaan: "Menilai lembar validasinya, satu rangkap per validator",
+      guna: `Penilaian dosen validator atas lembar validasi ${sebutan} Anda: petunjuk, materi, dan bahasanya.`,
+      kapan: `Bersama lembar validasi ${sebutan}, ${sebelum}.`,
+      validator,
+    },
+  ];
+}
 
 export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
   {
@@ -101,6 +164,10 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
         jarakTanggal: 25.2,
       },
     ],
+  },
+  {
+    nama: "Validasi",
+    lembar: (Object.keys(INSTRUMEN) as Instrumen[]).flatMap(lembarValidasi),
   },
   {
     nama: "Hasil penelitian",
@@ -217,6 +284,9 @@ export function setelahDicetak(lembar: Lembar): string {
   }
   if (lembar.jenis === "rekap") {
     return "Berikan satu halaman ke tiap penguji. Kolom saran ditulis tangan.";
+  }
+  if (lembar.jenis === "validasi") {
+    return "Berikan satu rangkap ke tiap validator bersama instrumennya. Skala 1 sampai 5, komentar, dan kesimpulan diisi validator, lalu ditandatangani.";
   }
   const penguji = lembar.penanggap ? "Penguji I dan II, " : "";
   return `Minta tanda tangan Pembimbing I dan II, ${penguji}koordinator prodi, dan ketua jurusan, beserta stempel jurusan dan paraf Sekjur (sekretaris jurusan).`;

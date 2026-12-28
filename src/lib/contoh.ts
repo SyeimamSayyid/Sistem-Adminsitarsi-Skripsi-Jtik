@@ -23,6 +23,10 @@ export const CONTOH: DataBerkas = {
   penguji1Nip: nipContoh(3),
   penguji2Nama: "Nama Penguji II, S.Kom., M.Pd.",
   penguji2Nip: nipContoh(4),
+  sistem1Nama: "Nama Validator I, S.Kom., M.T.",
+  sistem1Nip: nipContoh(7),
+  sistem2Nama: "Nama Validator II, S.Pd., M.Kom.",
+  sistem2Nip: nipContoh(8),
 };
 
 const NIP_KETUA = `NIP. ${formatNip(nipContoh(5))}`;

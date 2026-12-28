@@ -203,7 +203,7 @@ dialog[open] {
   animation: masuk 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-/* ---------- Empat lembar di halaman pengenalan ---------- */
+/* ---------- Lima lembar di halaman pengenalan ---------- */
 
 /* Roda navy naik dari bawah sambil berputar, membawa lembar di depannya. */
 .roda-naik {
@@ -249,12 +249,18 @@ dialog[open] {
 
 /* Di HP dan tablet hanya muat tiga lembar, jadi rekap saran menempati sisi kanan. */
 @media (width < 64rem) {
-  .kipas-kertas[data-letak="kanan"] {
+  .kipas-kertas:is([data-letak="kanan"], [data-letak="kiri-luar"]) {
     display: none;
   }
 }
 
 @media (width >= 64rem) {
+  .kipas-kertas[data-letak="kiri-luar"] {
+    --geser: -134%;
+    --putar: -15deg;
+    --naik: 86px;
+  }
+
   .kipas-kertas[data-letak="kanan-luar"] {
     --geser: 134%;
     --putar: 15deg;
@@ -273,6 +279,11 @@ dialog[open] {
 }
 
 @media (width >= 64rem) {
+  .kipas:hover .kipas-kertas[data-letak="kiri-luar"] {
+    --geser: -156%;
+    --putar: -19deg;
+  }
+
   .kipas:hover .kipas-kertas[data-letak="kanan-luar"] {
     --geser: 156%;
     --putar: 19deg;

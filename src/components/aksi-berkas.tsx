@@ -19,8 +19,8 @@ function simpanKePerangkat(pdf: Blob, namaBerkas: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-const PDF_GAGAL =
-  "PDF gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isian Anda tetap tersimpan.";
+const gagalDibuat = (jenis: string) =>
+  `${jenis} gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isian Anda tetap tersimpan.`;
 
 /**
  * Tiga cara memakai PDF: disimpan, dikirim ke WhatsApp, atau dicetak.
@@ -32,22 +32,23 @@ export function useAksiBerkas(
   lengkap: boolean,
 ) {
   const [gagal, setGagal] = useState("");
-  const [tersimpan, setTersimpan] = useState(false);
+  /** Jenis berkas yang baru disimpan. */
+  const [tersimpan, setTersimpan] = useState<"PDF" | "Word">();
   const [panduanWa, setPanduanWa] = useState(false);
 
   useEffect(() => {
     if (!tersimpan) return;
-    const jeda = setTimeout(() => setTersimpan(false), 6000);
+    const jeda = setTimeout(() => setTersimpan(undefined), 6000);
     return () => clearTimeout(jeda);
   }, [tersimpan]);
 
-  async function buat() {
+  async function buat(siapkan = siapkanPdf, jenis = "PDF") {
     setGagal("");
-    setTersimpan(false);
+    setTersimpan(undefined);
     try {
-      return await siapkanPdf();
+      return await siapkan();
     } catch {
-      setGagal(PDF_GAGAL);
+      setGagal(gagalDibuat(jenis));
       return undefined;
     }
   }
@@ -56,7 +57,14 @@ export function useAksiBerkas(
     const pdf = await buat();
     if (!pdf) return;
     simpanKePerangkat(pdf, namaBerkas);
-    setTersimpan(true);
+    setTersimpan("PDF");
+  }
+
+  async function simpanWord(siapkanWord: () => Promise<Blob | undefined>) {
+    const word = await buat(siapkanWord, "Berkas Word");
+    if (!word) return;
+    simpanKePerangkat(word, namaBerkas.replace(/\.pdf$/, ".docx"));
+    setTersimpan("Word");
   }
 
   async function kirimWa() {
@@ -92,6 +100,7 @@ export function useAksiBerkas(
 
   return {
     simpan,
+    simpanWord,
     kirimWa,
     cetak,
     gagal,
@@ -112,20 +121,25 @@ const gayaBerjajar = `${gayaTombol} max-sm:flex-1 max-sm:flex-col max-sm:gap-1 m
 
 const gayaTerkunci = "disabled:cursor-not-allowed disabled:bg-garis disabled:text-redup";
 
-/** Ketiga tombol terkunci sampai semua isian lengkap dan benar. */
+const gayaKedua = "border-2 border-tinta bg-kartu hover:bg-oranye-muda disabled:border-garis";
+
+/** Semua tombol terkunci sampai semua isian lengkap dan benar. */
 export function TombolAksi({
   aksi,
   terkunci,
   idAlasan,
+  siapkanWord,
 }: {
   aksi: ReturnType<typeof useAksiBerkas>;
   terkunci: boolean;
   /** Elemen yang menjelaskan isian apa yang masih kurang. */
   idAlasan: string;
+  /** Hanya untuk lembar yang isinya masih perlu disesuaikan mahasiswa. */
+  siapkanWord?: () => Promise<Blob | undefined>;
 }) {
   const kunci = { disabled: terkunci, "aria-describedby": terkunci ? idAlasan : undefined };
   return (
-    <div className="mx-auto flex max-w-lg gap-2">
+    <div className="mx-auto flex max-w-lg flex-wrap gap-2">
       <button
         type="submit"
         form="formulir"
@@ -148,11 +162,22 @@ export function TombolAksi({
         type="button"
         onClick={aksi.cetak}
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} disabled:border-garis border-2 border-tinta bg-kartu hover:bg-oranye-muda`}
+        className={`${gayaBerjajar} ${gayaTerkunci} ${gayaKedua}`}
       >
         <IkonCetak />
         Cetak
       </button>
+      {siapkanWord && (
+        <button
+          type="button"
+          onClick={() => aksi.simpanWord(siapkanWord)}
+          {...kunci}
+          className={`${gayaTombol} ${gayaTerkunci} ${gayaKedua} w-full`}
+        >
+          <IkonSimpan />
+          Simpan Word (bisa diedit)
+        </button>
+      )}
     </div>
   );
 }

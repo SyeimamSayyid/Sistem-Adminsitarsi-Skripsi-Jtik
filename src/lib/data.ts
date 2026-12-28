@@ -13,6 +13,18 @@ export type DataBerkas = {
   penguji1Nip: string;
   penguji2Nama: string;
   penguji2Nip: string;
+  sistem1Nama: string;
+  sistem1Nip: string;
+  sistem2Nama: string;
+  sistem2Nip: string;
+  media1Nama: string;
+  media1Nip: string;
+  media2Nama: string;
+  media2Nip: string;
+  angket1Nama: string;
+  angket1Nip: string;
+  angket2Nama: string;
+  angket2Nip: string;
   tanggal: string;
   bulan: string;
   tahun: string;
@@ -34,6 +46,18 @@ export const DATA_KOSONG: DataBerkas = {
   penguji1Nip: "",
   penguji2Nama: "",
   penguji2Nip: "",
+  sistem1Nama: "",
+  sistem1Nip: "",
+  sistem2Nama: "",
+  sistem2Nip: "",
+  media1Nama: "",
+  media1Nip: "",
+  media2Nama: "",
+  media2Nip: "",
+  angket1Nama: "",
+  angket1Nip: "",
+  angket2Nama: "",
+  angket2Nip: "",
   tanggal: "",
   bulan: "",
   tahun: "",

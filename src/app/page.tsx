@@ -11,16 +11,18 @@ import { PeragaanPengisian } from "@/components/peragaan";
 import { PilihTema } from "@/components/pilih-tema";
 import { PeragaanTandaTangan } from "@/components/tanda-tangan";
 import { CONTOH, samarkanPejabat } from "@/lib/contoh";
-import { cariLembar, TAHAP, type KodeLembar } from "@/lib/lembar";
+import { cariLembar, TAHAP, type KodeLembar, type Lembar } from "@/lib/lembar";
 import { siapkanAset } from "@/lib/pdf";
 import { susunLembar } from "@/lib/tata-letak";
 import { tintaUntuk } from "@/lib/tinta";
 
-const YANG_MENANDATANGANI: [KodeLembar, string][] = [
+/** Angka di belakang adalah halaman yang ditampilkan, bila bukan halaman pertama. */
+const YANG_MENANDATANGANI: [KodeLembar, string, number?][] = [
   ["konsultasi-proposal", "Pembimbing memberi paraf setiap bimbingan, lalu tanda tangan di bawahnya."],
   ["pengesahan-proposal", "Pembimbing I dan II, koordinator prodi, dan ketua jurusan, beserta paraf Sekjur dan stempel jurusan."],
   ["rekap-proposal", "Tiap penguji menulis saran perbaikan untuk setiap bab."],
   ["revisi-proposal", "Sama seperti pengesahan, ditambah tanda tangan Penguji I dan II."],
+  ["penilaian-sistem", "Validator mencentang skala 1 sampai 5, menulis komentar, lalu tanda tangan.", 2],
 ];
 
 /** Contoh lembar digambar saat build, dari tata letak yang sama dengan PDF-nya. */
@@ -34,29 +36,34 @@ async function contohLembar() {
     berkas("fonts/Tinos-Bold.ttf"),
     berkas("logo-unm.jpg"),
   );
-  const gambar = (kode: KodeLembar) => {
+  const gambar = (kode: KodeLembar, ke = 1) => {
     const lembar = cariLembar(kode)!;
-    const halaman = samarkanPejabat(susunLembar(lembar, CONTOH, ukur)[0]);
+    const halaman = samarkanPejabat(susunLembar(lembar, CONTOH, ukur)[ke - 1]);
     return { kode, label: lembar.label, halaman, tinta: tintaUntuk(lembar, halaman) };
   };
   return {
     // Yang paling belakang ditulis lebih dulu.
     kipas: [
+      { letak: "kiri-luar", ...gambar("validasi-sistem") },
       { letak: "kanan-luar", ...gambar("rekap-proposal") },
       { letak: "kiri", ...gambar("pengesahan-proposal") },
       { letak: "kanan", ...gambar("pengesahan-skripsi") },
       { letak: "depan", ...gambar("konsultasi-hasil") },
     ],
     peragaan: gambar("konsultasi-proposal").halaman,
-    ditandatangani: YANG_MENANDATANGANI.map(([kode, keterangan]) => ({
-      ...gambar(kode),
+    ditandatangani: YANG_MENANDATANGANI.map(([kode, keterangan, ke]) => ({
+      ...gambar(kode, ke),
       keterangan,
     })),
   };
 }
 
+/** Lembar validasi cukup ditampilkan sekali per jenis; sistem, media, atau angket dipilih di formulir. */
+const tampilDiBeranda = (l: Lembar) => l.jenis !== "validasi" || l.instrumen === "sistem";
+
 const PENJELASAN_TAHAP = [
   "Dari bimbingan pertama sampai Anda boleh mulai meneliti.",
+  "Instrumen penelitian dinilai dulu oleh 2 dosen validator.",
   "Setelah penelitian selesai, sampai boleh ujian skripsi.",
   "Bimbingan terakhir, pengesahan, dan saran dari seminar tutup.",
 ];
@@ -66,7 +73,8 @@ const PERSIAPAN = [
   ["Judul penelitian", "Persis seperti yang disetujui pembimbing."],
   ["Nama dan NIP Pembimbing I dan II", "Dosen JTIK cukup dicari di daftar, NIP-nya terisi sendiri."],
   ["Nama dan NIP Penguji I dan II", "Untuk lembar rekap saran dan pengesahan revisi."],
-  ["Tanggal pengesahan", "Hanya untuk lembar pengesahan."],
+  ["Nama dan NIP validator", "Untuk lembar validasi, dua dosen tiap validasi."],
+  ["Tanggal", "Hanya untuk lembar pengesahan dan validasi."],
   ["Hard file proposal atau skripsi", "Naskah asli sesuai pedoman penulisan skripsi, dibawa saat meminta paraf Sekjur."],
 ];
 
@@ -87,8 +95,8 @@ export default async function Beranda() {
           Selamat datang di Berkas Skripsi JTIK UNM
         </h1>
         <p className="masuk mx-auto mt-5 max-w-xl text-balance text-lg font-medium">
-          Isi data Anda sekali, lalu buat semua lembar konsultasi, pengesahan, dan rekap saran,
-          dari proposal sampai ujian skripsi.
+          Isi data Anda sekali, lalu buat semua lembar konsultasi, pengesahan, rekap saran, dan
+          validasi, dari proposal sampai ujian skripsi.
         </p>
         <div className="masuk mt-7">
           <TombolMulai />
@@ -128,17 +136,17 @@ export default async function Beranda() {
         </div>
 
         <h2 className="huruf-lebar mt-16 max-w-2xl text-balance text-3xl font-extrabold tracking-tight sm:mt-24 sm:text-4xl">
-          Sebelas lembar, mengikuti tahap skripsi Anda
+          Tiga belas lembar, mengikuti tahap skripsi Anda
         </h2>
-        <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6">
+        <ol className="mt-8 grid gap-10 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
           {TAHAP.map((t, i) => (
             <li key={t.nama} className="border-t-4 border-oranye pt-4">
               <h3 className="text-xl font-bold">
                 {i + 1}. {t.nama}
               </h3>
-              <p className="mt-1 text-redup md:min-h-12">{PENJELASAN_TAHAP[i]}</p>
+              <p className="mt-1 text-redup lg:min-h-18">{PENJELASAN_TAHAP[i]}</p>
               <ul className="mt-4 grid gap-2">
-                {t.lembar.map((l) => (
+                {t.lembar.filter(tampilDiBeranda).map((l) => (
                   <li key={l.kode}>
                     <Link
                       href={`/isi/${l.kode}`}
